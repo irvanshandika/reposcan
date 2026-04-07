@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "python manage.py runserver 3000"
+    "dev": "python manage.py runserver 3000",
+    "deploy": "vercel --prod"
   },
   "repository": {
     "type": "git",
