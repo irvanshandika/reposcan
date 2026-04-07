@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Memindai...</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 flex items-center justify-center min-h-screen">
+    <div class="max-w-md w-full p-8 bg-white rounded-2xl shadow-xl text-center">
+        <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-6"></div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Sedang Memindai...</h2>
+        <p class="text-slate-500 mb-6 text-sm font-mono">{{ repo_url }}</p>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 mb-2">
+            <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 10%"></div>
+        </div>
+        <p id="status-text" class="text-xs text-slate-400">Menghubungkan ke API...</p>
+    </div>
+
+    <script>
+        let progress = 10;
+        const bar = document.getElementById('progress-bar');
+        const text = document.getElementById('status-text');
+
+        const interval = setInterval(() => {
+            if (progress < 90) {
+                progress += Math.random() * 15;
+                bar.style.width = progress + '%';
+                if (progress > 40) text.innerText = "Menganalisis file...";
+            }
+        }, 800);
+
+        fetch("{% url 'scanner:start_scan_api' %}")
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    bar.style.width = '100%';
+                    text.innerText = "Selesai! Mengalihkan...";
+                    setTimeout(() => { window.location.href = `/scanner/result/${data.scan_id}/`; }, 1000);
+                } else {
+                    alert("Gagal: " + data.error);
+                    window.location.href = "{% url 'home:index' %}";
+                }
+            });
+    </script>
+</body>
+</html>

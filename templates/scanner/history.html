@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Histori | RepoScanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 p-6 md:p-12">
+    <div class="max-w-5xl mx-auto">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-slate-900">Histori Pemindaian</h1>
+            <a href="{% url 'home:index' %}" class="text-blue-600 hover:underline">← Kembali ke Beranda</a>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Status</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Repositori</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Detail</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for scan in scans %}
+                    <tr class="hover:bg-slate-50 cursor-pointer" onclick="window.location.href='{% url 'scanner:result' scan.id %}'">
+                        <td class="px-6 py-4">
+                            {% if scan.status == 'Clean' %}
+                                <div class="bg-emerald-100 text-emerald-600 p-1.5 rounded-full w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
+                            {% else %}
+                                <div class="bg-rose-100 text-rose-600 p-1.5 rounded-full w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg></div>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 font-mono text-sm text-blue-600 truncate max-w-xs">{{ scan.repo_url }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            {% if scan.malicious_files_found > 0 %}<span class="text-rose-600 font-bold">{{ scan.malicious_files_found }} Malware</span>{% else %}<span class="text-emerald-600">Aman</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
