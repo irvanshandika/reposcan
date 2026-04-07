@@ -1,0 +1,21 @@
+{
+  "name": "reposcanner",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "python manage.py runserver 3000"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/irvanshandika/reposcan.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/irvanshandika/reposcan/issues"
+  },
+  "homepage": "https://github.com/irvanshandika/reposcan#readme"
+}
