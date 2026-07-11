@@ -1,66 +1,119 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RepoScanner | GitHub Malware Detection</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 font-sans selection:bg-blue-200 selection:text-blue-900 min-h-screen flex flex-col">
+{% extends "base.html" %}
 
-    <nav class="container mx-auto px-6 py-6 flex justify-between items-center">
-        <div class="text-2xl font-extrabold tracking-tighter text-slate-900 flex items-center gap-2">
-            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-            <span>Repo<span class="text-blue-600">Scanner</span></span>
-        </div>
-        <a href="{% url 'scanner:history' %}" class="text-sm font-semibold text-slate-500 hover:text-blue-600 transition flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            Histori Pemindaian
-        </a>
-    </nav>
+{% block content %}
 
-    <header class="container mx-auto px-6 pt-16 pb-24 text-center flex-grow flex flex-col justify-center">
-        <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
-            Amankan Repositori Anda dari <br class="hidden md:block" />
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Ancaman Tersembunyi</span>
-        </h1>
-        <p class="text-lg md:text-xl text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed">
-            Pindai repositori GitHub publik secara instan untuk mendeteksi malware, ransomware, dan pola kode berbahaya sebelum Anda melakukan kompilasi atau deployment.
-        </p>
+    <!-- HERO -->
+    <section class="relative overflow-hidden">
+        <div class="scan-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-        <div class="max-w-3xl mx-auto w-full bg-white rounded-2xl shadow-xl shadow-blue-900/5 p-6 md:p-8 border border-slate-100">
-            <form method="POST" action="{% url 'scanner:initiate_scan' %}" class="flex flex-col md:flex-row gap-4">
-                {% csrf_token %}
-                <div class="relative flex-1">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                        </svg>
-                    </div>
-                    <input type="url" name="repo_url" placeholder="https://github.com/username/repository" required
-                        class="w-full pl-11 pr-4 py-4 bg-slate-50 border border-slate-200 text-slate-900 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition font-medium placeholder-slate-400 shadow-sm">
+        <div class="relative mx-auto max-w-6xl px-6 md:px-8 pt-16 pb-16 md:pt-24 md:pb-24">
+            <div class="max-w-3xl">
+                <!-- Eyebrow -->
+                <div class="mb-8 flex items-center gap-3">
+                    <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">01 / Scan</span>
+                    <span class="h-px w-10 bg-line"></span>
+                    <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Static malware analysis</span>
                 </div>
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-md shadow-blue-600/20 transition-all duration-200 transform hover:-translate-y-0.5 w-full md:w-auto flex items-center justify-center gap-2 shrink-0">
-                    <span>Pindai Repo</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </button>
-            </form>
-            <p class="text-xs text-slate-400 mt-4 text-left flex items-center gap-1">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                Pastikan repositori bersifat publik dan menggunakan format URL GitHub yang valid.
-            </p>
-        </div>
-    </header>
 
-    <footer class="border-t border-slate-200 bg-white py-6 mt-auto">
-        <div class="container mx-auto px-6 text-center text-sm text-slate-400 font-medium">
-            &copy; 2026 RepoScanner. Dibangun dengan Django & TailwindCSS.
-        </div>
-    </footer>
+                <h1 class="text-4xl font-semibold leading-[1.05] tracking-tightest sm:text-5xl md:text-6xl">
+                    Scan GitHub repos
+                    <br class="hidden sm:block">
+                    <span class="text-muted">before you run them.</span>
+                </h1>
 
-</body>
-</html>
+                <p class="mt-7 max-w-xl text-[15px] leading-relaxed text-muted md:text-base">
+                    Paste a public repository URL — RepoScanner checks for malicious code patterns,
+                    malware, and ransomware statically, without cloning your repo.
+                </p>
+
+                <!-- SCAN FORM -->
+                <form method="POST" action="{% url 'scanner:initiate_scan' %}" class="mt-10 max-w-2xl">
+                    {% csrf_token %}
+                    <label for="repo_url" class="mb-3 block font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+                        Repository URL
+                    </label>
+
+                    <div class="flex items-stretch gap-1.5 rounded-xl border border-line bg-white p-1.5 transition-colors focus-within:border-ink/40">
+                        <span class="hidden select-none items-center pl-3 font-mono text-[15px] text-muted/60 sm:flex" aria-hidden="true">$</span>
+                        <input
+                            id="repo_url"
+                            type="url"
+                            name="repo_url"
+                            required
+                            autocomplete="off"
+                            autocapitalize="off"
+                            autocorrect="off"
+                            spellcheck="false"
+                            placeholder="https://github.com/username/repository"
+                            class="min-w-0 flex-1 rounded-lg bg-transparent px-3 py-3 font-mono text-[15px] text-ink placeholder:text-stone-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                        />
+                        <button type="submit"
+                            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-[13px] font-semibold text-paper transition-transform duration-150 hover:bg-black active:translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50">
+                            <span>Scan</span>
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <p class="mt-3 flex items-center gap-2 font-mono text-[11px] text-muted">
+                        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v4M12 16h.01" stroke-linecap="round"/>
+                        </svg>
+                        Public repositories only. Make sure the URL is a valid GitHub URL.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CAPABILITY STRIP -->
+    <section class="border-y border-line bg-white/40" aria-label="Capabilities">
+        <div class="mx-auto max-w-6xl px-6 md:px-8">
+            <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 py-5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+                <li>28 detection engines</li>
+                <li aria-hidden="true" class="text-line">/</li>
+                <li>static analysis</li>
+                <li aria-hidden="true" class="text-line">/</li>
+                <li>no repo cloning</li>
+                <li aria-hidden="true" class="text-line">/</li>
+                <li>real-time results</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section aria-labelledby="how-title" class="mx-auto max-w-6xl px-6 py-20 md:px-8 md:py-24">
+        <div class="mb-12 flex items-center gap-3">
+            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">02</span>
+            <span class="h-px w-10 bg-line"></span>
+            <h2 id="how-title" class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">How it works</h2>
+        </div>
+
+        <div class="grid border-t border-line md:grid-cols-3">
+            <div class="border-b border-line py-8 pr-8 md:border-b-0 md:border-r">
+                <div class="font-mono text-sm text-muted">01</div>
+                <h3 class="mt-4 text-lg font-semibold tracking-tight">Paste URL</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    Enter the link to the public GitHub repository you want to inspect.
+                </p>
+            </div>
+            <div class="border-b border-line py-8 pr-8 md:border-b-0 md:border-r md:pl-8">
+                <div class="font-mono text-sm text-muted">02</div>
+                <h3 class="mt-4 text-lg font-semibold tracking-tight">Static analysis</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    The engine scans repository contents for signatures and malicious code patterns.
+                </p>
+            </div>
+            <div class="py-8 md:pl-8">
+                <div class="font-mono text-sm text-muted">03</div>
+                <h3 class="mt-4 text-lg font-semibold tracking-tight">Report</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">
+                    See the status summary, flagged files, and verdicts from each detection engine.
+                </p>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

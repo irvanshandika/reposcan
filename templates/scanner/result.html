@@ -1,55 +1,84 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Hasil - {{ scan.repo_url }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>body { background-color: #111524; } .border-custom { border-color: #1e253c; }</style>
-</head>
-<body class="text-gray-300 font-sans min-h-screen pb-12">
-    <div class="border-b border-custom bg-[#0f1322] px-8 py-6 flex justify-between items-center">
-        <div>
-            <h1 class="text-2xl font-bold text-white mb-1">Laporan Repositori</h1>
-            <p class="text-sm text-blue-400 font-mono">{{ scan.repo_url }}</p>
+{% extends "base.html" %}
+{% block title %}Scan Result — RepoScanner{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-5xl px-6 py-14 md:px-8 md:py-20">
+
+    <!-- HEADER -->
+    <div class="flex flex-col gap-8 border-b border-line pb-8 md:flex-row md:items-end md:justify-between">
+        <div class="min-w-0">
+            <div class="mb-4 flex items-center gap-3">
+                <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Report</span>
+                <span class="h-px w-10 bg-line"></span>
+                <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">scan #{{ scan.id }}</span>
+            </div>
+
+            {% if scan.status == 'Clean' %}
+            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-50 px-3 py-1 font-mono text-[12px] text-emerald-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>clean
+            </span>
+            {% else %}
+            <span class="inline-flex items-center gap-2 rounded-full border border-rose-600/30 bg-rose-50 px-3 py-1 font-mono text-[12px] text-rose-700">
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-600"></span>infected
+            </span>
+            {% endif %}
+
+            <h1 class="mt-4 text-2xl font-semibold tracking-tightest sm:text-3xl">Scan Result</h1>
+            <p class="mt-2 truncate font-mono text-[13px] text-muted" title="{{ scan.repo_url }}">{{ scan.repo_url }}</p>
         </div>
-        <div class="flex gap-4">
-            <a href="{% url 'scanner:history' %}" class="px-4 py-2 rounded bg-[#1e253c] hover:bg-[#2a3454] transition text-sm">Histori</a>
-            <a href="{% url 'home:index' %}" class="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white transition text-sm">Pindai Baru</a>
+
+        <div class="flex shrink-0 items-center gap-2">
+            <a href="{% url 'scanner:history' %}" class="rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink">History</a>
+            <a href="{% url 'home:index' %}" class="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-[13px] font-semibold text-paper transition-transform duration-150 hover:bg-black active:translate-y-px">
+                Scan another
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
         </div>
     </div>
 
+    <!-- INFECTED DETAILS -->
     {% if scan.status == 'Infected' %}
-    <div class="max-w-7xl mx-auto mt-8 px-8">
-        <div class="bg-red-900/20 border border-red-500/30 rounded-lg p-6">
-            <h2 class="text-red-400 font-bold mb-4 flex items-center gap-2">⚠️ Terdeteksi {{ scan.malicious_files_found }} File Berbahaya</h2>
-            <ul class="space-y-2 text-sm text-red-200">
-                {% for detail in scan.details %}
-                    <li><span class="bg-red-950 px-2 rounded mr-2 font-mono">{{ detail.file }}</span> {{ detail.issue }}</li>
-                {% endfor %}
-            </ul>
-        </div>
+    <div class="mt-8 rounded-xl border border-rose-600/25 bg-rose-50/50 p-6">
+        <h2 class="flex items-center gap-2 text-[15px] font-semibold text-rose-800">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {{ scan.malicious_files_found }} malicious files detected
+        </h2>
+        <ul class="mt-4 space-y-2">
+            {% for detail in scan.details %}
+            <li class="flex flex-col gap-1 border-t border-rose-600/15 pt-2 first:border-0 first:pt-0 sm:flex-row sm:items-baseline sm:gap-3">
+                <span class="font-mono text-[13px] text-rose-900">{{ detail.file }}</span>
+                <span class="text-[13px] text-rose-700/90">{{ detail.issue }}</span>
+            </li>
+            {% endfor %}
+        </ul>
     </div>
     {% endif %}
 
-    <div class="max-w-7xl mx-auto mt-8 px-8">
-        <div class="bg-[#151a2d] border border-custom rounded overflow-hidden">
-            <div class="grid grid-cols-1 md:grid-cols-2">
-                {% for engine in engines %}
-                <div class="flex items-center justify-between p-4 border-b border-custom {% cycle 'border-r-0 md:border-r' '' %} hover:bg-[#1a2035] transition">
-                    <span class="text-sm">{{ engine.name }}</span>
-                    <div class="flex items-center gap-2">
-                        {% if engine.status == 'Clean' %}
-                            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span class="text-sm text-gray-400">Clean</span>
-                        {% else %}
-                            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span class="text-sm text-red-400">Malicious</span>
-                        {% endif %}
-                    </div>
-                </div>
-                {% endfor %}
+    <!-- ENGINE RESULTS -->
+    <div class="mt-12">
+        <div class="mb-5 flex items-center justify-between">
+            <h2 class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Engine results</h2>
+            <span class="font-mono text-[11px] uppercase tracking-[0.15em] text-muted">{{ engines|length }} engines</span>
+        </div>
+
+        <div class="grid grid-cols-1 overflow-hidden rounded-xl border-t border-l border-line sm:grid-cols-2">
+            {% for engine in engines %}
+            <div class="flex items-center justify-between border-b border-r border-line px-5 py-3.5">
+                <span class="text-[13px] text-ink">{{ engine.name }}</span>
+                {% if engine.status == 'Clean' %}
+                <span class="inline-flex items-center gap-1.5 font-mono text-[12px] text-muted">
+                    <svg class="h-3.5 w-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    clean
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 font-mono text-[12px] text-rose-700">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    malicious
+                </span>
+                {% endif %}
             </div>
+            {% endfor %}
         </div>
     </div>
-</body>
-</html>
+</section>
+{% endblock %}

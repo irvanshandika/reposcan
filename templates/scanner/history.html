@@ -1,44 +1,81 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Histori | RepoScanner</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 p-6 md:p-12">
-    <div class="max-w-5xl mx-auto">
-        <div class="flex justify-between items-center mb-8">
-            <h1 class="text-3xl font-bold text-slate-900">Histori Pemindaian</h1>
-            <a href="{% url 'home:index' %}" class="text-blue-600 hover:underline">← Kembali ke Beranda</a>
-        </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <table class="w-full text-left">
-                <thead class="bg-slate-50 border-b border-slate-200">
-                    <tr>
-                        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Status</th>
-                        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Repositori</th>
-                        <th class="px-6 py-4 text-sm font-semibold text-slate-600">Detail</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    {% for scan in scans %}
-                    <tr class="hover:bg-slate-50 cursor-pointer" onclick="window.location.href='{% url 'scanner:result' scan.id %}'">
-                        <td class="px-6 py-4">
-                            {% if scan.status == 'Clean' %}
-                                <div class="bg-emerald-100 text-emerald-600 p-1.5 rounded-full w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></div>
-                            {% else %}
-                                <div class="bg-rose-100 text-rose-600 p-1.5 rounded-full w-8 h-8 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg></div>
-                            {% endif %}
-                        </td>
-                        <td class="px-6 py-4 font-mono text-sm text-blue-600 truncate max-w-xs">{{ scan.repo_url }}</td>
-                        <td class="px-6 py-4 text-sm">
-                            {% if scan.malicious_files_found > 0 %}<span class="text-rose-600 font-bold">{{ scan.malicious_files_found }} Malware</span>{% else %}<span class="text-emerald-600">Aman</span>{% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+{% extends "base.html" %}
+{% block title %}Scan History — RepoScanner{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-5xl px-6 py-14 md:px-8 md:py-20">
+    <div class="mb-10 flex items-center gap-3">
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">History</span>
+        <span class="h-px w-10 bg-line"></span>
+        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{{ scans|length }} scans</span>
     </div>
-</body>
-</html>
+
+    <h1 class="text-3xl font-semibold tracking-tightest sm:text-4xl">Scan History</h1>
+    <p class="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
+        Every repository you've scanned, with status and flagged file counts.
+    </p>
+
+    {% if scans %}
+    <div class="mt-10 overflow-hidden rounded-xl border border-line bg-white">
+        <table class="w-full text-left">
+            <thead class="border-b border-line bg-white/50">
+                <tr>
+                    <th scope="col" class="px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-muted">Status</th>
+                    <th scope="col" class="px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-muted">Repository</th>
+                    <th scope="col" class="px-5 py-3 text-right font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-muted">Files</th>
+                    <th scope="col" class="hidden px-5 py-3 text-right font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-muted sm:table-cell">Time</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+                {% for scan in scans %}
+                <tr class="group cursor-pointer transition-colors hover:bg-ink/[0.025]" onclick="window.location.href='{% url 'scanner:result' scan.id %}'">
+                    <td class="px-5 py-4">
+                        {% if scan.status == 'Clean' %}
+                            <span class="inline-flex items-center gap-1.5 font-mono text-[12px] text-emerald-700">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>clean
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-1.5 font-mono text-[12px] text-rose-700">
+                                <span class="h-1.5 w-1.5 rounded-full bg-rose-600"></span>infected
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="max-w-[280px] truncate px-5 py-4 font-mono text-[13px] text-ink" title="{{ scan.repo_url }}">
+                        {{ scan.repo_url }}
+                    </td>
+                    <td class="px-5 py-4 text-right font-mono text-[13px] tabular-nums {% if scan.malicious_files_found > 0 %}text-rose-700{% else %}text-muted{% endif %}">
+                        {{ scan.malicious_files_found }}
+                    </td>
+                    <td class="hidden px-5 py-4 text-right font-mono text-[12px] text-muted tabular-nums sm:table-cell">
+                        {{ scan.scanned_at|date:"d M Y, H:i" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{% url 'home:index' %}" class="mt-6 inline-flex items-center gap-2 font-mono text-[12px] text-muted transition-colors hover:text-ink">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to home
+    </a>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="mt-10 rounded-xl border border-dashed border-line bg-white/40 px-6 py-16 text-center">
+        <div class="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-line text-muted">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" stroke-linecap="round"/>
+                <circle cx="12" cy="12" r="3.2" />
+            </svg>
+        </div>
+        <h2 class="text-base font-semibold">No scans yet</h2>
+        <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
+            Scans you run will appear here with their status and details.
+        </p>
+        <a href="{% url 'home:index' %}" class="mt-6 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-[13px] font-semibold text-paper transition-transform duration-150 hover:bg-black active:translate-y-px">
+            Start a scan
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

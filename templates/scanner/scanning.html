@@ -1,46 +1,68 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Memindai...</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 flex items-center justify-center min-h-screen">
-    <div class="max-w-md w-full p-8 bg-white rounded-2xl shadow-xl text-center">
-        <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-6"></div>
-        <h2 class="text-2xl font-bold text-slate-900 mb-2">Sedang Memindai...</h2>
-        <p class="text-slate-500 mb-6 text-sm font-mono">{{ repo_url }}</p>
-        <div class="w-full bg-slate-100 rounded-full h-2.5 mb-2">
-            <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 10%"></div>
+{% extends "base.html" %}
+{% block title %}Scanning… — RepoScanner{% endblock %}
+
+{% block content %}
+<section class="flex min-h-[60vh] items-center justify-center px-6 py-16">
+    <div class="w-full max-w-md">
+        <div class="mb-8 flex items-center justify-center gap-3">
+            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Scanning</span>
+            <span class="relative flex h-1.5 w-1.5">
+                <span class="absolute inline-flex h-full w-full rounded-full bg-emerald-500/70 animate-ping"></span>
+                <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+            </span>
         </div>
-        <p id="status-text" class="text-xs text-slate-400">Menghubungkan ke API...</p>
+
+        <p class="truncate text-center font-mono text-[13px] text-muted" title="{{ repo_url }}">{{ repo_url }}</p>
+
+        <!-- Progress -->
+        <div class="mt-6">
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-line">
+                <div id="progress-bar" class="h-full rounded-full bg-ink transition-[width] duration-500 ease-out" style="width: 10%"></div>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+                <span id="status-text" class="font-mono text-[11px] text-muted">Connecting to engine…</span>
+                <span id="progress-text" class="font-mono text-[11px] tabular-nums text-muted">10%</span>
+            </div>
+        </div>
     </div>
+</section>
+{% endblock %}
 
-    <script>
-        let progress = 10;
-        const bar = document.getElementById('progress-bar');
-        const text = document.getElementById('status-text');
+{% block scripts %}
+<script>
+    (function () {
+        var bar = document.getElementById('progress-bar');
+        var text = document.getElementById('status-text');
+        var pct = document.getElementById('progress-text');
+        var progress = 10;
 
-        const interval = setInterval(() => {
+        var interval = setInterval(function () {
             if (progress < 90) {
                 progress += Math.random() * 15;
                 bar.style.width = progress + '%';
-                if (progress > 40) text.innerText = "Menganalisis file...";
+                pct.textContent = Math.round(progress) + '%';
+                if (progress > 40) text.textContent = 'Analyzing files…';
             }
         }, 800);
 
         fetch("{% url 'scanner:start_scan_api' %}")
-            .then(res => res.json())
-            .then(data => {
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
                 if (data.status === 'success') {
+                    clearInterval(interval);
                     bar.style.width = '100%';
-                    text.innerText = "Selesai! Mengalihkan...";
-                    setTimeout(() => { window.location.href = `/scanner/result/${data.scan_id}/`; }, 1000);
+                    pct.textContent = '100%';
+                    text.textContent = 'Done. Redirecting…';
+                    setTimeout(function () {
+                        window.location.href = '/scanner/result/' + data.scan_id + '/';
+                    }, 800);
                 } else {
-                    alert("Gagal: " + data.error);
-                    window.location.href = "{% url 'home:index' %}";
+                    text.textContent = 'Failed: ' + (data.error || 'unknown');
                 }
+            })
+            .catch(function () {
+                text.textContent = 'Failed to reach the engine.';
             });
-    </script>
-</body>
-</html>
+    })();
+</script>
+{% endblock %}
